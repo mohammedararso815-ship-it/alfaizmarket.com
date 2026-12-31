@@ -573,7 +573,7 @@ if (productCount === 0) {
     VALUES (?, ?, ?, ?, ?, ?, ?, ?)
   `);
   const seedItems = [
-    ['Premium Turkish Suits for Men', 'Export Quality', 'Apparel & Textiles', 59, 48.00, 'Majestic Violet Full Suit Made in Turkey.', 'https://turningpointmaninfashion.com/cdn/shop/files/362ed1ac-efbf-4307-855d-b2c99cd97a46.png?v=1790860929&width=493'],
+    ['Premium Turkish Suits for Men', 'Export Quality', 'Apparel & Textiles', 59, 499.00, 'Majestic Violet Full Suit Made in Turkey.', 'https://turningpointmaninfashion.com/cdn/shop/files/362ed1ac-efbf-4307-855d-b2c99cd97a46.png?v=1790860929&width=493'],
     ['YAMA Classic Ribbed Crew Socks – Warm Cream', 'Artisan', 'Apparel & Textiles', 12, 12.0, YAMA_WARM_CREAM_DESC, YAMA_WARM_CREAM_IMG],
     [CHINO_SHORTS_TITLE, 'Export Quality', 'Apparel & Textiles', 12, 35.0, CHINO_SHORTS_DESC, CHINO_SHORTS_IMG],
     [OXFORD_SHIRTS_TITLE, 'Export Quality', 'Apparel & Textiles', 50, 79.99, OXFORD_SHIRTS_DESC, OXFORD_SHIRTS_IMG],
