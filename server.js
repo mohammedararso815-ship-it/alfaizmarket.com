@@ -398,9 +398,9 @@ const YAMA_VARIANTS = [
 const PRODUCT_VARIANTS_MAP = {
   'Premium Turkish Suits for Men': [
     { label: 'Black', title: 'Eclipse Black Men Suit Made in Turkey Turkey Suits for Men', price_usd: 499.0, image_url: 'https://turningpointmaninfashion.com/cdn/shop/files/43fa3163-e118-4c39-93ce-0743c25148bf.png?v=1790635585&width=493', description: 'Premium suit crafted in Turkey.' },
-    { label: 'Black Lapel', title: 'Men Burgundy Tuxedo Black Lapel Suit', price_usd: 48.0, image_url: 'https://turningpointmaninfashion.com/cdn/shop/files/f9264eec-b92a-458f-800e-0caf0ec95b55.png?v=1790635789&width=493', description: 'Burgundy tuxedo suit crafted in Turkey.' },
-    { label: 'Ivory Mist', title: 'Ivory Mist Full Suit Made in Turkey', price_usd: 48.0, image_url: 'https://turningpointmaninfashion.com/cdn/shop/files/b1f2cda0-6e99-438d-972c-4ab8d885e833.png?v=1790635706&width=493', description: 'Ivory mist suit crafted in Turkey.' },
-    { label: 'Obsidian and Ivory', title: 'Obsidian & Ivory Full Suit Made in Turkey', price_usd: 48.0, image_url: 'https://turningpointmaninfashion.com/cdn/shop/files/c4b52156-a933-4874-b0c8-803689e34ab1.png?v=1790635829&width=493', description: 'Obsidian & ivory suit crafted in Turkey.' }
+    { label: 'Black Lapel', title: 'Men Burgundy Tuxedo Black Lapel Suit', price_usd: 499.0, image_url: 'https://turningpointmaninfashion.com/cdn/shop/files/f9264eec-b92a-458f-800e-0caf0ec95b55.png?v=1790635789&width=493', description: 'Burgundy tuxedo suit crafted in Turkey.' },
+    { label: 'Ivory Mist', title: 'Ivory Mist Full Suit Made in Turkey', price_usd: 499.0, image_url: 'https://turningpointmaninfashion.com/cdn/shop/files/b1f2cda0-6e99-438d-972c-4ab8d885e833.png?v=1790635706&width=493', description: 'Ivory mist suit crafted in Turkey.' },
+    { label: 'Obsidian and Ivory', title: 'Obsidian & Ivory Full Suit Made in Turkey', price_usd: 499.0, image_url: 'https://turningpointmaninfashion.com/cdn/shop/files/c4b52156-a933-4874-b0c8-803689e34ab1.png?v=1790635829&width=493', description: 'Obsidian & ivory suit crafted in Turkey.' }
   ],
   'YAMA Classic Ribbed Crew Socks – Warm Cream': YAMA_VARIANTS,
   'YAMA Classic Ribbed Crew Socks Warm Cream': YAMA_VARIANTS,
