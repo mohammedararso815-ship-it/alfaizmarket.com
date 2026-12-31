@@ -15,7 +15,7 @@ const Database = require('better-sqlite3');
 const app = express();
 const PORT = Number(process.env.PORT || 5000);
 const JWT_SECRET = process.env.JWT_SECRET || 'alfaiz-dev-secret-change-in-prod';
-const PUBLIC_BASE_URL = (process.env.PUBLIC_BASE_URL || process.env.BASE_URL || `http://localhost:${PORT}`).replace(/\/+$/, '');
+const PUBLIC_BASE_URL = (process.env.APP_URL || process.env.PUBLIC_BASE_URL || process.env.BASE_URL || process.env.SITE_URL || `http://localhost:${PORT}`).replace(/\/+$/, '');
 const STRIPE_SECRET_KEY = process.env.STRIPE_SECRET_KEY || '';
 const STRIPE_WEBHOOK_SECRET = process.env.STRIPE_WEBHOOK_SECRET || '';
 const serverEnvPath = path.resolve(__dirname, '.env');
@@ -23,6 +23,45 @@ const rootEnvPath = path.resolve(__dirname, '..', '.env');
 let ADMIN_PASSKEY = process.env.ADMIN_PASSKEY || 'ALFAIZ-ADMIN-2026';
 
 const stripe = STRIPE_SECRET_KEY ? new Stripe(STRIPE_SECRET_KEY) : null;
+
+function getBaseUrl(req) {
+  const configured = (
+    process.env.APP_URL ||
+    process.env.PUBLIC_BASE_URL ||
+    process.env.BASE_URL ||
+    process.env.SITE_URL ||
+    ''
+  ).trim();
+
+  if (configured) {
+    return configured.replace(/\/+$/, '');
+  }
+
+  const forwardedProto = String(req?.headers?.['x-forwarded-proto'] || '').split(',')[0].trim();
+  const host = String(req?.get?.('host') || `localhost:${PORT}`).trim();
+  const isLocal = /^(localhost|127\.0\.0\.1)(:\d+)?$/i.test(host);
+  const proto = isLocal ? (req?.protocol || 'http') : (forwardedProto || 'https');
+  return `${proto}://${host}`.replace(/\/+$/, '');
+}
+
+function toHttpsImageUrl(imageUrl, baseUrl) {
+  if (!imageUrl || typeof imageUrl !== 'string') return undefined;
+  const trimmed = imageUrl.trim();
+  if (!trimmed) return undefined;
+  if (trimmed.startsWith('https://')) return trimmed;
+  if (trimmed.startsWith('http://')) {
+    return /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//i.test(trimmed)
+      ? trimmed
+      : trimmed.replace(/^http:\/\//i, 'https://');
+  }
+  if (trimmed.startsWith('/')) {
+    const full = `${baseUrl}${trimmed}`;
+    return full.startsWith('https://') || /^http:\/\/(localhost|127\.0\.0\.1)/i.test(full)
+      ? full
+      : undefined;
+  }
+  return undefined;
+}
 
 // Resolve DATA_DIR for Render / persistent disks (fallback to local server/root)
 const configuredDataDir = process.env.DATA_DIR ? path.resolve(process.env.DATA_DIR) : '';
@@ -250,6 +289,11 @@ const COZY_CLOUD_VARIANTS = [
   }
 ];
 
+// Abaya Constants (replaces duplicate Cozy Cloud)
+const ABAYA_TITLE = 'Abaya';
+const ABAYA_IMG = 'https://images.unsplash.com/photo-1583391733956-6c78276477e2?auto=format&fit=crop&w=1000&q=80';
+const ABAYA_DESC = 'Modest luxury abaya crafted with breathable drape and clean tailoring.';
+
 // Luxury Contrast-Collar Embroidered Tracksuit Set Constants
 const TRACKSUIT_CREAM_IMG = fs.existsSync(path.join(uploadsDir, 'tracksuit-cream.jpg'))
   ? '/uploads/tracksuit-cream.jpg'
@@ -423,7 +467,7 @@ db.prepare(`
       price_usd = 499.00,
       description = 'Majestic Violet Full Suit Made in Turkey.',
       image_url = 'https://turningpointmaninfashion.com/cdn/shop/files/362ed1ac-efbf-4307-855d-b2c99cd97a46.png?v=1790860929&width=493'
-  WHERE title = 'Premium Turkish Suits for Men';
+  WHERE LOWER(title) = LOWER('Premium Turkish Suits for Men');
 `).run();
 
 db.prepare(`
@@ -507,20 +551,33 @@ function deduplicateCozyCloudProducts() {
     ORDER BY id ASC
   `).all(COZY_CLOUD_TITLE);
 
-  const updateStmt = db.prepare(`
-    UPDATE products
-    SET badge = COALESCE(NULLIF(badge, ''), 'Export Quality'),
-        category = COALESCE(NULLIF(category, ''), 'Apparel & Textiles'),
-        stock = 100,
-        price_usd = 24.99,
-        description = ?,
-        image_url = ?,
-        variants_json = ?
-    WHERE id = ?
-  `);
+  if (keptRows[0]) {
+    db.prepare(`
+      UPDATE products
+      SET badge = COALESCE(NULLIF(badge, ''), 'Export Quality'),
+          category = COALESCE(NULLIF(category, ''), 'Apparel & Textiles'),
+          stock = 100,
+          price_usd = 24.99,
+          description = ?,
+          image_url = ?,
+          variants_json = ?
+      WHERE id = ?
+    `).run(COZY_CLOUD_GREY_DESC, COZY_CLOUD_GREY_IMG, variantsJson, keptRows[0].id);
+  }
 
-  for (const r of keptRows) {
-    updateStmt.run(COZY_CLOUD_GREY_DESC, COZY_CLOUD_GREY_IMG, variantsJson, r.id);
+  if (keptRows[1]) {
+    db.prepare(`
+      UPDATE products
+      SET title = ?,
+          badge = 'Export Quality',
+          category = 'Modest Wear',
+          stock = 50,
+          price_usd = 75.00,
+          description = ?,
+          image_url = ?,
+          variants_json = '[]'
+      WHERE id = ?
+    `).run(ABAYA_TITLE, ABAYA_DESC, ABAYA_IMG, keptRows[1].id);
   }
 }
 
@@ -578,7 +635,7 @@ if (productCount === 0) {
     [CHINO_SHORTS_TITLE, 'Export Quality', 'Apparel & Textiles', 12, 35.0, CHINO_SHORTS_DESC, CHINO_SHORTS_IMG],
     [OXFORD_SHIRTS_TITLE, 'Export Quality', 'Apparel & Textiles', 50, 79.99, OXFORD_SHIRTS_DESC, OXFORD_SHIRTS_IMG],
     [COZY_CLOUD_TITLE, 'Export Quality', 'Apparel & Textiles', 100, 24.99, COZY_CLOUD_GREY_DESC, COZY_CLOUD_GREY_IMG],
-    [COZY_CLOUD_TITLE, 'Export Quality', 'Apparel & Textiles', 100, 24.99, COZY_CLOUD_GREY_DESC, COZY_CLOUD_GREY_IMG],
+    [ABAYA_TITLE, 'Export Quality', 'Modest Wear', 50, 75.00, ABAYA_DESC, ABAYA_IMG],
     ['Luxury Contrast-Collar Embroidered Tracksuit Set – Warm Cream & Espresso', 'Export Quality', 'Apparel & Textiles', 75, 68.0, TRACKSUIT_CREAM_DESC, TRACKSUIT_CREAM_IMG],
     ['Turkish Men’s Leather Low-Top Sneaker – Pure White', 'Best Seller', 'Apparel & Textiles', 80, 58.0, SNEAKER_WHITE_DESC, SNEAKER_WHITE_IMG],
     ['Turkish Genuine Lambskin Leather Jacket – Classic Black', 'Genuine Leather', 'Apparel & Textiles', 73, 145.0, LEATHER_JACKET_DESC, LEATHER_JACKET_IMG],
@@ -651,7 +708,7 @@ function resolveVariantPriceUsd(product, rawItem) {
   return { priceUsd: basePrice, title: product.title, label: '', image_url: reqImg || baseImage };
 }
 
-function computeCartPricing(items = [], currency = 'USD', promoCode = '') {
+function computeCartPricing(items = [], currency = 'USD', promoCode = '', baseUrl = PUBLIC_BASE_URL) {
   if (!Array.isArray(items) || items.length === 0) {
     return { error: 'Your cart is empty.' };
   }
@@ -687,10 +744,15 @@ function computeCartPricing(items = [], currency = 'USD', promoCode = '') {
       line_total_major: lineSubtotalMajor
     });
 
+    const safeImg = toHttpsImageUrl(resolved.image_url || product.image_url, baseUrl);
     lineItems.push({
       price_data: {
         currency: cur.toLowerCase(),
-        product_data: { name: resolved.title, description: product.category || 'ALFAIZ Export Item' },
+        product_data: {
+          name: resolved.title,
+          description: product.category || 'ALFAIZ Export Item',
+          ...(safeImg ? { images: [safeImg] } : {})
+        },
         unit_amount: unitAmountMinor
       },
       quantity: qty
@@ -901,7 +963,8 @@ app.get('/api/products', (req, res) => {
 
 app.post('/api/checkout/preview', authenticateToken, (req, res) => {
   const { items = [], currency = 'USD', promoCode = '' } = req.body || {};
-  const pricing = computeCartPricing(items, currency, promoCode);
+  const baseUrl = getBaseUrl(req);
+  const pricing = computeCartPricing(items, currency, promoCode, baseUrl);
   if (pricing.error) return res.status(400).json({ error: pricing.error });
   return res.json({
     currency: pricing.currency,
@@ -916,7 +979,8 @@ app.post('/api/checkout/session', authenticateToken, async (req, res) => {
   try {
     if (!stripe) return res.status(500).json({ error: 'STRIPE_SECRET_KEY is not configured in .env.' });
     const { items = [], currency = 'USD', promoCode = '', shippingCity = '' } = req.body || {};
-    const pricing = computeCartPricing(items, currency, promoCode);
+    const baseUrl = getBaseUrl(req);
+    const pricing = computeCartPricing(items, currency, promoCode, baseUrl);
     if (pricing.error) return res.status(400).json({ error: pricing.error });
 
     const cur = pricing.currency;
@@ -942,8 +1006,8 @@ app.post('/api/checkout/session', authenticateToken, async (req, res) => {
       customer_email: req.user.email || undefined,
       line_items: lineItems,
       metadata: { order_id: String(orderId), order_code: orderCode, user_id: String(req.user.id) },
-      success_url: `${PUBLIC_BASE_URL}/?order_id=${orderId}&order_code=${encodeURIComponent(orderCode)}&checkout=success`,
-      cancel_url: `${PUBLIC_BASE_URL}/?order_id=${orderId}&order_code=${encodeURIComponent(orderCode)}&checkout=cancelled`
+      success_url: `${baseUrl}/?order_id=${orderId}&order_code=${encodeURIComponent(orderCode)}&checkout=success`,
+      cancel_url: `${baseUrl}/?order_id=${orderId}&order_code=${encodeURIComponent(orderCode)}&checkout=cancelled`
     });
     db.prepare('UPDATE orders SET stripe_session_id = ? WHERE id = ?').run(session.id, orderId);
     res.json({
