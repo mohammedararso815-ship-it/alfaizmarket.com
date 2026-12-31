@@ -290,9 +290,9 @@ const COZY_CLOUD_VARIANTS = [
 ];
 
 // Abaya Constants (replaces duplicate Cozy Cloud)
-const ABAYA_TITLE = 'Abaya';
-const ABAYA_IMG = 'https://images.unsplash.com/photo-1583391733956-6c78276477e2?auto=format&fit=crop&w=1000&q=80';
-const ABAYA_DESC = 'Modest luxury abaya crafted with breathable drape and clean tailoring.';
+const ABAYA_TITLE = 'Turkish Modest Abaya';
+const ABAYA_IMG = 'https://istanbulstyles.com/cdn/shop/files/black-rhinestone-open-abaya-front.jpg?v=1785929817&width=1600';
+const ABAYA_DESC = 'Black Rhinestone Trim Open Abaya with Bell Sleeves.';
 
 // Luxury Contrast-Collar Embroidered Tracksuit Set Constants
 const TRACKSUIT_CREAM_IMG = fs.existsSync(path.join(uploadsDir, 'tracksuit-cream.jpg'))
@@ -572,7 +572,7 @@ function deduplicateCozyCloudProducts() {
           badge = 'Export Quality',
           category = 'Modest Wear',
           stock = 50,
-          price_usd = 75.00,
+          price_usd = 68.99,
           description = ?,
           image_url = ?,
           variants_json = '[]'
@@ -635,7 +635,7 @@ if (productCount === 0) {
     [CHINO_SHORTS_TITLE, 'Export Quality', 'Apparel & Textiles', 12, 35.0, CHINO_SHORTS_DESC, CHINO_SHORTS_IMG],
     [OXFORD_SHIRTS_TITLE, 'Export Quality', 'Apparel & Textiles', 50, 79.99, OXFORD_SHIRTS_DESC, OXFORD_SHIRTS_IMG],
     [COZY_CLOUD_TITLE, 'Export Quality', 'Apparel & Textiles', 100, 24.99, COZY_CLOUD_GREY_DESC, COZY_CLOUD_GREY_IMG],
-    [ABAYA_TITLE, 'Export Quality', 'Modest Wear', 50, 75.00, ABAYA_DESC, ABAYA_IMG],
+    [ABAYA_TITLE, 'Export Quality', 'Modest Wear', 50, 68.99, ABAYA_DESC, ABAYA_IMG],
     ['Luxury Contrast-Collar Embroidered Tracksuit Set – Warm Cream & Espresso', 'Export Quality', 'Apparel & Textiles', 75, 68.0, TRACKSUIT_CREAM_DESC, TRACKSUIT_CREAM_IMG],
     ['Turkish Men’s Leather Low-Top Sneaker – Pure White', 'Best Seller', 'Apparel & Textiles', 80, 58.0, SNEAKER_WHITE_DESC, SNEAKER_WHITE_IMG],
     ['Turkish Genuine Lambskin Leather Jacket – Classic Black', 'Genuine Leather', 'Apparel & Textiles', 73, 145.0, LEATHER_JACKET_DESC, LEATHER_JACKET_IMG],
